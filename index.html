@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英語発音・IPA 練習サイト</title>
+<style>
+  :root{
+    --bg:#faf9f5; --card:#ffffff; --text:#1c1c1a; --muted:#615f59; --faint:#9a988f;
+    --border:rgba(0,0,0,.12); --border2:rgba(0,0,0,.22);
+    --info-bg:#e6f1fb; --info:#0c447c; --danger-bg:#fcebeb; --danger:#a32d2d;
+    --warn-bg:#faeeda; --warn:#854f0b; --ok:#3b6d11; --ok-border:#639922; --ok-bg:#eaf3de;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#1f1e1b; --card:#2a2926; --text:#ecebe6; --muted:#a8a69d; --faint:#7d7b73;
+      --border:rgba(255,255,255,.14); --border2:rgba(255,255,255,.28);
+      --info-bg:#0c447c; --info:#b5d4f4; --danger-bg:#791f1f; --danger:#f7c1c1;
+      --warn-bg:#633806; --warn:#fac775; --ok:#c0dd97; --ok-border:#639922; --ok-bg:#27500a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7;-webkit-text-size-adjust:100%}
+  .wrap{max-width:780px;margin:0 auto;padding:1.2rem 1rem 4rem}
+  header h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  header p{font-size:14px;color:var(--muted);margin:0 0 1rem}
+  nav{position:sticky;top:0;background:var(--bg);padding:8px 0;margin-bottom:1rem;border-bottom:1px solid var(--border);z-index:5;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  nav button{font-family:inherit;font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:999px;padding:6px 12px;margin-right:6px;cursor:pointer}
+  nav button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+  section[hidden]{display:none}
+  .modhead{margin-bottom:1rem}
+  .modhead h2{font-size:18px;font-weight:600;margin:0 0 4px}
+  .modhead p{font-size:14px;color:var(--muted);margin:0}
+  .score{font-size:14px;font-weight:600;color:var(--muted);float:right}
+  .pair{margin-bottom:14px}
+  .pair>.lbl{font-size:12px;color:var(--faint);margin:0 0 6px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.85rem .95rem}
+  .qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .qh .w{font-size:19px;font-weight:600}
+  .tag{font-size:12px;padding:1px 8px;border-radius:6px}
+  .tag.i{background:var(--info-bg);color:var(--info)} .tag.d{background:var(--danger-bg);color:var(--danger)} .tag.w{background:var(--warn-bg);color:var(--warn)}
+  .spk{margin-left:auto;font-family:inherit;font-size:13px;background:transparent;border:1px solid var(--border2);border-radius:8px;padding:3px 9px;cursor:pointer;color:var(--text)}
+  .ipa{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:.5px;margin-bottom:10px}
+  .blank{display:inline-block;min-width:40px;text-align:center;border:1.5px dashed var(--border2);border-radius:6px;padding:0 4px}
+  .blank.ok{color:var(--ok);border-color:var(--ok-border);border-style:solid}
+  .opts{display:flex;gap:7px;flex-wrap:wrap}
+  .opt{font-family:var(--mono);font-size:16px;background:transparent;border:1px solid var(--border2);border-radius:8px;padding:5px 11px;cursor:pointer;color:var(--text)}
+  .opt:disabled{cursor:default}
+  .opt.okbtn{border-color:var(--ok-border);color:var(--ok)}
+  .jbtn{flex:1;font-family:inherit;font-size:15px;background:transparent;border:1px solid var(--border2);border-radius:8px;padding:8px;cursor:pointer;color:var(--text)}
+  .jbtn.okbtn{border-color:var(--ok-border);color:var(--ok)}
+  .fb{font-size:14px;margin-top:8px;min-height:20px}
+  .fb.good{color:var(--ok)} .fb.bad{color:var(--danger)}
+  .reveal{margin-top:6px;padding-top:8px;border-top:1px solid var(--border)}
+  .reveal[hidden]{display:none}
+  .note,.ja{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .note{margin-bottom:4px}
+  .pos{font-size:11px;background:var(--bg);color:var(--faint);padding:1px 6px;border-radius:4px;border:1px solid var(--border)}
+  /* crossword */
+  #cwgrid{display:grid;gap:3px;width:max-content;margin-bottom:1rem}
+  .cwcell{position:relative}
+  .cwcell input{width:100%;height:100%;border:1px solid var(--border2);background:var(--card);text-align:center;font-size:19px;font-weight:600;text-transform:uppercase;color:var(--text);border-radius:6px;padding:0}
+  .cwcell .num{position:absolute;top:0;left:2px;font-size:10px;color:var(--muted);line-height:1;pointer-events:none}
+  .cwbtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem}
+  .cwbtns button{font-family:inherit;font-size:14px;background:transparent;border:1px solid var(--border2);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text)}
+  .clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+  .clues h3{font-size:15px;font-weight:600;margin:0 0 6px}
+  .clues ul{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.9}
+  footer{margin-top:3rem;font-size:12px;color:var(--faint);text-align:center;border-top:1px solid var(--border);padding-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>英語発音・IPA 練習サイト</h1>
+    <p>英米発音の差・弱化・脱落・音節主音化などを、音声つきの穴埋め/判定クイズで学べます。下のタブで切り替え。<span style="color:var(--info)">🇬🇧UK(RP)</span> / <span style="color:var(--danger)">🇺🇸US(GA)</span>、<span style="color:var(--info)">ていねい</span> / <span style="color:var(--warn)">自然</span>。</p>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+  <footer>音声はお使いの端末の音声合成（Web Speech API）を使用します。再生されない場合はブラウザ/端末の音声機能をご確認ください。</footer>
+</div>
+
+<script>
+/* ---------- data ---------- */
+function L(pre,post,ans,opts){return [pre,post,ans,opts];}
+/* paired item: [word, ja, pos, note, leftSide, rightSide] */
+var P1=[
+ ["dance","踊る／ダンス","動・名","BATH母音 ɑː↔æ",L("d","ns","ɑː",["ɑː","æ","ʌ","ɒ"]),L("d","ns","æ",["æ","ɑː","e","ʌ"])],
+ ["hot","熱い／暑い","形","LOT母音 ɒ↔ɑː",L("h","t","ɒ",["ɒ","ɑː","ɔː","ʌ"]),L("h","t","ɑː",["ɑː","ɒ","ɔː","æ"])],
+ ["bird","鳥","名","NURSE r音化 ɜː↔ɝː",L("b","d","ɜː",["ɜː","ɝː","ɚ","ʌ"]),L("b","d","ɝː",["ɝː","ɜː","ɚ","ə"])],
+ ["either","どちらか／〜もまた","代・副","母音 aɪ↔iː",L("ˈ","ðə","aɪ",["aɪ","iː","eɪ","ɪ"]),L("ˈ","ðɚ","iː",["iː","aɪ","ɪ","e"])],
+ ["tomato","トマト","名","強勢母音 ɑː↔eɪ",L("təˈm","təʊ","ɑː",["ɑː","eɪ","æ","ɒ"]),L("təˈm","t̬oʊ","eɪ",["eɪ","ɑː","æ","e"])],
+ ["schedule","予定／スケジュール","名・動","語頭 ʃ↔sk",L("ˈ","edjuːl","ʃ",["ʃ","sk","s","tʃ"]),L("ˈ","edʒuːl","sk",["sk","ʃ","s","sɡ"])],
+ ["new","新しい","形","yod-dropping j↔∅",L("n","uː","j",["j","w","r","∅"]),L("n","uː","∅",["∅","j","w","r"])],
+ ["car","車","名","rhotic ɑː↔ɑːr",L("k","","ɑː",["ɑː","ɑːr","ɔː","ɒ"]),L("k","","ɑːr",["ɑːr","ɑː","ɔːr","ɝː"])],
+ ["water","水","名・動","語末 ə↔ɚ",L("ˈwɔːt","","ə",["ə","ɚ","ɜː","ɔː"]),L("ˈwɑːt̬","","ɚ",["ɚ","ə","ɜː","ʊ"])],
+ ["leisure","余暇／レジャー","名","母音 e↔iː",L("ˈl","ʒə","e",["e","iː","ɪ","eɪ"]),L("ˈl","ʒɚ","iː",["iː","e","ɪ","ə"])],
+ ["garage","車庫／ガレージ","名","強勢移動・母音 æ↔ə",L("ˈɡ","rɑːʒ","æ",["æ","ə","ɑː","e"]),L("ɡ","ˈrɑːʒ","ə",["ə","æ","ɑː","ʌ"])],
+ ["vase","花びん","名","母音・語尾 ɑːz↔eɪs",L("v","z","ɑː",["ɑː","eɪ","æ","ɒ"]),L("v","s","eɪ",["eɪ","ɑː","æ","e"])]
+];
+var P2=[
+ ["dog","犬","名","CLOTH/LOT母音 ɒ↔ɔː",L("d","ɡ","ɒ",["ɒ","ɔː","ɑː","ʌ"]),L("d","ɡ","ɔː",["ɔː","ɒ","ɑː","oʊ"])],
+ ["bath","風呂／入浴","名","BATH母音 ɑː↔æ",L("b","θ","ɑː",["ɑː","æ","ʌ","ɒ"]),L("b","θ","æ",["æ","ɑː","e","ʌ"])],
+ ["here","ここに／ここで","副","NEAR ɪə↔ɪr",L("h","","ɪə",["ɪə","ɪr","iə","ɪər"]),L("h","","ɪr",["ɪr","ɪə","iːr","ɝː"])],
+ ["hair","髪／毛","名","SQUARE eə↔er",L("h","","eə",["eə","er","eɪ","ɛə"]),L("h","","er",["er","eə","ɛr","ɝː"])],
+ ["more","もっと（多くの）","形・副","NORTH ɔː↔ɔːr",L("m","","ɔː",["ɔː","ɔːr","ɒ","əʊ"]),L("m","","ɔːr",["ɔːr","ɔː","oʊr","ɝː"])],
+ ["sure","確かな","形","CURE ʊə↔ʊr",L("ʃ","","ʊə",["ʊə","ʊr","ɔː","uə"]),L("ʃ","","ʊr",["ʊr","ʊə","ɝː","ʊər"])],
+ ["go","行く","動","GOAT əʊ↔oʊ",L("ɡ","","əʊ",["əʊ","oʊ","ɔː","aʊ"]),L("ɡ","","oʊ",["oʊ","əʊ","ɔː","uː"])],
+ ["tube","管／チューブ／地下鉄","名","yod-dropping j↔∅",L("t","uːb","j",["j","w","r","∅"]),L("t","uːb","∅",["∅","j","w","r"])],
+ ["better","よりよい","形","t の有声化 t↔t̬",L("ˈbe","ə","t",["t","t̬","d","ɾ"]),L("ˈbe","ɚ","t̬",["t̬","t","d","θ"])],
+ ["vitamin","ビタミン","名","強勢母音 ɪ↔aɪ",L("ˈv","təmɪn","ɪ",["ɪ","aɪ","iː","ə"]),L("ˈv","t̬əmɪn","aɪ",["aɪ","ɪ","iː","e"])],
+ ["star","星","名","START rhotic ɑː↔ɑːr",L("st","","ɑː",["ɑː","ɑːr","ɔː","ʌ"]),L("st","","ɑːr",["ɑːr","ɑː","ɔːr","ɝː"])],
+ ["address","住所","名","強勢移動・母音 ə↔æ",L("","ˈdres","ə",["ə","æ","ɑː","e"]),L("ˈ","dres","æ",["æ","ə","ɑː","e"])]
+];
+var P3=[
+ ["herb","ハーブ／薬草","名","語頭 h（米は黙字）",L("","ɜːb","h",["h","∅","j","r"]),L("","ɝːb","∅",["∅","h","j","r"])],
+ ["niche","ニッチ／隙間","名","語尾子音 ʃ↔tʃ",L("niː","","ʃ",["ʃ","tʃ","dʒ","ʒ"]),L("nɪ","","tʃ",["tʃ","ʃ","dʒ","k"])],
+ ["lieutenant","中尉／副官","名","英 lef↔米 luː",L("","ˈtenənt","lef",["lef","luː","liː","lɪv"]),L("","ˈtenənt","luː",["luː","lef","liː","lʌ"])],
+ ["clerk","事務員／店員","名","母音 ɑː↔ɝː",L("kl","k","ɑː",["ɑː","ɝː","ɜː","ɔː"]),L("kl","k","ɝː",["ɝː","ɑː","ɜː","ɚ"])],
+ ["missile","ミサイル","名","語尾 aɪl↔əl",L("ˈmɪs","","aɪl",["aɪl","əl","ɪl","iːl"]),L("ˈmɪs","","əl",["əl","aɪl","ɪl","iːl"])],
+ ["mobile","携帯／可動の","名・形","語尾 aɪl↔əl（GOAT）",L("ˈməʊb","","aɪl",["aɪl","əl","iːl","ɪl"]),L("ˈmoʊb","","əl",["əl","aɪl","iːl","ɪl"])],
+ ["anti","反〜（接頭辞）","接頭","語尾 i↔aɪ",L("ˈænt","","i",["i","aɪ","iː","ɪ"]),L("ˈænt","","aɪ",["aɪ","i","iː","eɪ"])],
+ ["nephew","甥（おい）","名","中間子音 v↔f",L("ˈne","juː","v",["v","f","w","b"]),L("ˈne","juː","f",["f","v","w","p"])],
+ ["figure","数字／図／人物","名","米は /j/ 挿入＋r音化",L("ˈfɪɡ","ə","∅",["∅","j","w","r"]),L("ˈfɪɡ","ɚ","j",["j","∅","w","r"])],
+ ["route","道筋／ルート","名","母音 uː↔aʊ",L("r","t","uː",["uː","aʊ","ʊ","oʊ"]),L("r","t","aʊ",["aʊ","uː","oʊ","ɔː"])],
+ ["process","過程／処理","名","第1母音 əʊ↔ɑː",L("ˈpr","ses","əʊ",["əʊ","ɑː","oʊ","ɒ"]),L("ˈpr","ses","ɑː",["ɑː","əʊ","oʊ","ɔː"])],
+ ["genre","ジャンル／様式","名","借入語 ʒ-／母音 ɒ↔ɑː",L("ˈʒ","nrə","ɒ",["ɒ","ɑː","ɔː","ʌ"]),L("ˈʒ","nrə","ɑː",["ɑː","ɒ","ɔː","æ"])]
+];
+var P4=[
+ ["secretary","秘書","名","-ary 英 無母音↔米 /e/",L("ˈsekrət","ri","∅",["∅","e","ə","ɪ"]),L("ˈsekrət","ri","e",["e","∅","ə","ɪ"])],
+ ["dictionary","辞書","名","-ary 英 無母音↔米 /e/",L("ˈdɪkʃən","ri","∅",["∅","e","ə","ɪ"]),L("ˈdɪkʃən","ri","e",["e","∅","ə","ɪ"])],
+ ["territory","領土","名","-ory 英 無母音↔米 /ɔː/",L("ˈterət","ri","∅",["∅","ɔː","ə","oʊ"]),L("ˈterət","ri","ɔː",["ɔː","∅","ə","ɑː"])],
+ ["category","分類／部門","名","-ory 英 /ə/↔米 /ɔː/",L("ˈkætəɡ","ri","ə",["ə","ɔː","ɒ","∅"]),L("ˈkætəɡ","ri","ɔː",["ɔː","ə","ɑː","oʊ"])],
+ ["fertile","肥沃な／多産の","形","-ile 英 aɪl↔米 əl",L("ˈfɜːt","","aɪl",["aɪl","əl","iːl","ɪl"]),L("ˈfɝːt̬","","əl",["əl","aɪl","iːl","ɪl"])],
+ ["hostile","敵対的な","形","-ile 英 aɪl↔米 əl",L("ˈhɒst","","aɪl",["aɪl","əl","iːl","ɪl"]),L("ˈhɑːst","","əl",["əl","aɪl","iːl","ɪl"])],
+ ["cigarette","タバコ","名","主強勢の位置",L("","sɪɡəˈret","ˌ",["ˌ","ˈ","∅","ː"]),L("","sɪɡəˌret","ˈ",["ˈ","ˌ","∅","ː"])],
+ ["magazine","雑誌","名","主強勢の位置",L("","mæɡəˈziːn","ˌ",["ˌ","ˈ","∅","ː"]),L("","mæɡəziːn","ˈ",["ˈ","ˌ","∅","ː"])],
+ ["weekend","週末","名","主強勢の位置",L("","wiːkˈend","ˌ",["ˌ","ˈ","∅","ː"]),L("","wiːkend","ˈ",["ˈ","ˌ","∅","ː"])],
+ ["detail","詳細","名","英 前強勢 iː↔米 後強勢 ɪ",L("ˈd","teɪl","iː",["iː","ɪ","e","eɪ"]),L("d","ˈteɪl","ɪ",["ɪ","iː","e","aɪ"])],
+ ["adult","大人","名・形","英 前強勢 æ↔米 後強勢 ə",L("ˈ","dʌlt","æ",["æ","ə","ɑː","e"]),L("","ˈdʌlt","ə",["ə","æ","ɑː","ʌ"])],
+ ["advertisement","広告","名","強勢移動・母音",L("ədˈvɜː","mənt","tɪs",["tɪs","taɪz","tɪz","teɪs"]),L("ˌædvɚˈ","mənt","taɪz",["taɪz","tɪs","tɪz","teɪz"])]
+];
+var RD=[
+ ["camera","カメラ","名","語中の /ə/ 脱落（elision）",L("ˈkæm","rə","ə",["ə","∅","ɪ","æ"]),L("ˈkæm","rə","∅",["∅","ə","ɪ","æ"])],
+ ["chocolate","チョコレート","名","語中の /ə/ 脱落",L("ˈtʃɒk","lət","ə",["ə","∅","ɪ","ɒ"]),L("ˈtʃɒk","lət","∅",["∅","ə","ɪ","ɒ"])],
+ ["vegetable","野菜","名","語中の /ə/ 脱落",L("ˈvedʒ","təbl","ə",["ə","∅","ɪ","e"]),L("ˈvedʒ","təbl","∅",["∅","ə","ɪ","e"])],
+ ["family","家族","名","中間音節の母音脱落",L("ˈfæm","li","ɪ",["ɪ","∅","ə","iː"]),L("ˈfæm","li","∅",["∅","ɪ","ə","iː"])],
+ ["sandwich","サンドイッチ","名","子音連続での /d/ 脱落",L("ˈsæn","wɪdʒ","d",["d","∅","t","n"]),L("ˈsæn","wɪdʒ","∅",["∅","d","t","n"])],
+ ["next day","翌日","句","語境界での /t/ 脱落",L("neks"," deɪ","t",["t","∅","d","k"]),L("neks"," deɪ","∅",["∅","t","d","k"])],
+ ["friendship","友情","名","子音連続での /d/ 脱落",L("ˈfren","ʃɪp","d",["d","∅","t","ð"]),L("ˈfren","ʃɪp","∅",["∅","d","t","ð"])],
+ ["can","〜できる（助動詞）","助動","弱形：強母音 æ → /ə/",L("k","n","æ",["æ","ə","e","ʌ"]),L("k","n","ə",["ə","æ","e","ʌ"])],
+ ["to","〜へ（前置詞）","前置","弱形 /tə/",L("t","","uː",["uː","ə","ʊ","u"]),L("t","","ə",["ə","uː","ʊ","ʌ"])],
+ ["of","〜の","前置","弱形 /əv/",L("","v","ɒ",["ɒ","ə","ɔː","ʌ"]),L("","v","ə",["ə","ɒ","ɔː","ʌ"])],
+ ["for","〜のために","前置","弱形 /fə/",L("f","","ɔː",["ɔː","ə","ɒ","oʊ"]),L("f","","ə",["ə","ɔː","ɒ","ʌ"])],
+ ["and","〜と","接続","弱形＋/d/ 脱落 → /ən/",L("æn","","d",["d","∅","t","nd"]),L("ən","","∅",["∅","d","t","n"])]
+];
+var SY=[
+ ["interesting","興味深い","形","t と r の間の /ə/ 脱落（4→3音節）",L("ˈɪnt","rəstɪŋ","ə",["ə","∅","ɪ","e"]),L("ˈɪnt","rəstɪŋ","∅",["∅","ə","ɪ","e"])],
+ ["different","異なる","形","f と r の間の /ə/ 脱落",L("ˈdɪf","rənt","ə",["ə","∅","ɪ","e"]),L("ˈdɪf","rənt","∅",["∅","ə","ɪ","e"])],
+ ["every","どの〜も","限定","v と r の間の /ə/ 脱落",L("ˈev","ri","ə",["ə","∅","ɪ","e"]),L("ˈev","ri","∅",["∅","ə","ɪ","e"])],
+ ["general","一般的な","形","n と r の間の /ə/ 脱落",L("ˈdʒen","rəl","ə",["ə","∅","ɪ","e"]),L("ˈdʒen","rəl","∅",["∅","ə","ɪ","e"])],
+ ["separate","別々の","形","p と r の間の /ə/ 脱落",L("ˈsep","rət","ə",["ə","∅","ɪ","e"]),L("ˈsep","rət","∅",["∅","ə","ɪ","e"])],
+ ["temperature","温度／体温","名","p と r の間の /ə/ 脱落",L("ˈtemp","rətʃə","ə",["ə","∅","ɪ","æ"]),L("ˈtemp","rətʃə","∅",["∅","ə","ɪ","æ"])],
+ ["favourite","お気に入りの","形","v と r の間の /ə/ 脱落",L("ˈfeɪv","rɪt","ə",["ə","∅","ɪ","ʊ"]),L("ˈfeɪv","rɪt","∅",["∅","ə","ɪ","ʊ"])],
+ ["history","歴史","名","t と r の間の /ə/ 脱落",L("ˈhɪst","ri","ə",["ə","∅","ɪ","iː"]),L("ˈhɪst","ri","∅",["∅","ə","ɪ","iː"])],
+ ["factory","工場","名","t と r の間の /ə/ 脱落",L("ˈfækt","ri","ə",["ə","∅","ɔː","ɪ"]),L("ˈfækt","ri","∅",["∅","ə","ɔː","ɪ"])],
+ ["memory","記憶／思い出","名","m と r の間の /ə/ 脱落",L("ˈmem","ri","ə",["ə","∅","ɪ","iː"]),L("ˈmem","ri","∅",["∅","ə","ɪ","iː"])],
+ ["restaurant","レストラン","名","t と r の間の /ə/ 脱落",L("ˈrest","rɒnt","ə",["ə","∅","ɒ","ɪ"]),L("ˈrest","rɒnt","∅",["∅","ə","ɒ","ɪ"])],
+ ["average","平均（の）","名・形","v と r の間の /ə/ 脱落",L("ˈæv","rɪdʒ","ə",["ə","∅","ɪ","æ"]),L("ˈæv","rɪdʒ","∅",["∅","ə","ɪ","æ"])]
+];
+var LE=[
+ ["finally","ついに","副","n と l の間の /ə/ 脱落",L("ˈfaɪn","li","ə",["ə","∅","ɪ","e"]),L("ˈfaɪn","li","∅",["∅","ə","ɪ","e"])],
+ ["family","家族","名","m と l の間の /ə/ 脱落",L("ˈfæm","li","ə",["ə","∅","ɪ","e"]),L("ˈfæm","li","∅",["∅","ə","ɪ","e"])],
+ ["especially","特に","副","ʃ と l の間の /ə/ 脱落",L("ɪˈspeʃ","li","ə",["ə","∅","ɪ","e"]),L("ɪˈspeʃ","li","∅",["∅","ə","ɪ","e"])],
+ ["basically","基本的に","副","k と l の間の /ə/ 脱落",L("ˈbeɪsɪk","li","ə",["ə","∅","ɪ","e"]),L("ˈbeɪsɪk","li","∅",["∅","ə","ɪ","e"])],
+ ["normally","ふつうは","副","m と l の間の /ə/ 脱落",L("ˈnɔːm","li","ə",["ə","∅","ɪ","e"]),L("ˈnɔːm","li","∅",["∅","ə","ɪ","e"])],
+ ["totally","完全に","副","t と l の間の /ə/ 脱落",L("ˈtəʊt","li","ə",["ə","∅","ɪ","e"]),L("ˈtəʊt","li","∅",["∅","ə","ɪ","e"])],
+ ["easily","簡単に","副","z と l の間の弱母音 /ɪ/ 脱落",L("ˈiːz","li","ɪ",["ɪ","∅","ə","iː"]),L("ˈiːz","li","∅",["∅","ɪ","ə","iː"])],
+ ["usually","たいてい","副","ʒ と l の間の /ə/ 脱落",L("ˈjuːʒ","li","ə",["ə","∅","ɪ","u"]),L("ˈjuːʒ","li","∅",["∅","ə","ɪ","u"])],
+ ["carefully","注意深く","副","f と l の間の /ə/ 脱落",L("ˈkeəf","li","ə",["ə","∅","ɪ","e"]),L("ˈkeəf","li","∅",["∅","ə","ɪ","e"])],
+ ["chocolate","チョコレート","名","k と l の間の /ə/ 脱落",L("ˈtʃɒk","lət","ə",["ə","∅","ɪ","ɒ"]),L("ˈtʃɒk","lət","∅",["∅","ə","ɪ","ɒ"])],
+ ["verbally","口頭で","副","b と l の間の /ə/ 脱落",L("ˈvɜːb","li","ə",["ə","∅","ɪ","e"]),L("ˈvɜːb","li","∅",["∅","ə","ɪ","e"])],
+ ["probably","たぶん","副","反復する b ごと脱落 → /ˈprɒbli/",L("ˈprɒb","li","əb",["əb","∅","ə","əp"]),L("ˈprɒb","li","∅",["∅","əb","ə","əp"])]
+];
+var SNW=[["button","ボタン","名","ˈbʌt"],["cotton","綿","名","ˈkɒt"],["garden","庭","名","ˈɡɑːd"],["listen","聞く","動","ˈlɪs"],["kitchen","台所","名","ˈkɪtʃ"],["lesson","授業","名","ˈles"],["seven","7（数）","名","ˈsev"],["open","開く／開いた","動・形","ˈəʊp"],["certain","確かな","形","ˈsɜːt"],["mountain","山","名","ˈmaʊnt"],["prison","刑務所","名","ˈprɪz"],["reason","理由","名","ˈriːz"]];
+var SN=SNW.map(function(x){return [x[0],x[1],x[2],"語末 /ən/ → 音節主音的 /n̩/（母音が消え n が音節の核に）",L(x[3],"n","ə",["ə","∅","ɪ","e"]),L(x[3],"n̩","∅",["∅","ə","ɪ","e"])];});
+var JG=[
+ ["every","どの〜も","限定","easy","/ˈevəri/ → /ˈevri/","強勢直後の /ə/＋r。脱落しやすい。"],
+ ["chocolate","チョコレート","名","easy","/ˈtʃɒkələt/ → /ˈtʃɒklət/","強勢直後の /ə/＋l。脱落しやすい。"],
+ ["different","異なる","形","easy","/ˈdɪfərənt/ → /ˈdɪfrənt/","強勢直後の /ə/＋r。脱落しやすい。"],
+ ["finally","ついに","副","easy","/ˈfaɪnəli/ → /ˈfaɪnli/","強勢直後の /ə/＋l。脱落しやすい。"],
+ ["interesting","興味深い","形","easy","/ˈɪntərəstɪŋ/ → /ˈɪntrəstɪŋ/","強勢直後の /ə/＋r。脱落しやすい。"],
+ ["factory","工場","名","easy","/ˈfæktəri/ → /ˈfæktri/","強勢直後の /ə/＋r。脱落しやすい。"],
+ ["banana","バナナ","名","hard","/bəˈnɑːnə/（保持）","強勢の前(pretonic)の /ə/。落とすと発音不可で保持。"],
+ ["potato","じゃがいも","名","hard","/pəˈteɪtəʊ/（保持）","pretonic の /ə/ は脱落しにくい。"],
+ ["police","警察","名","hard","/pəˈliːs/（保持）","pretonic の /ə/ は脱落しにくい。"],
+ ["tomato","トマト","名","hard","/təˈmɑːtəʊ/（保持）","pretonic の /ə/ は脱落しにくい。"],
+ ["computer","コンピューター","名","hard","/kəmˈpjuːtə/（保持）","pretonic の弱音節は脱落しにくい。"],
+ ["around","周りに／約","前置・副","hard","/əˈraʊnd/（保持）","語頭の弱音節 /ə/ は脱落しにくい。"]
+];
+
+var MODULES=[
+ {id:"cw",label:"クロスワード(小学生)",type:"cw"},
+ {id:"p1",label:"IPA① 基本",type:"paired",mode:"ukus",items:P1,title:"英米IPA Part 1（基本の母音・子音・強勢）",desc:"同じ語を 🇬🇧UK と 🇺🇸US で対比。空欄 ▢ に入る記号を選ぶ。"},
+ {id:"p2",label:"IPA② 母音",type:"paired",mode:"ukus",items:P2,title:"英米IPA Part 2（母音バリエーション）",desc:"NEAR/SQUARE/NORTH/CURE/GOAT/CLOTH など。"},
+ {id:"p3",label:"IPA③ 子音・難語",type:"paired",mode:"ukus",items:P3,title:"英米IPA Part 3（子音・難語）",desc:"h黙字・v↔f・ʃ↔tʃ・j挿入、lieutenant/clerk/genre など。"},
+ {id:"p4",label:"IPA④ 語尾・強勢",type:"paired",mode:"ukus",items:P4,title:"英米IPA Part 4（語尾の母音弱化・強勢位置）",desc:"-ary/-ory/-ile の弱化、強勢記号 ˈ/ˌ の位置。"},
+ {id:"rd",label:"弱化・脱落",type:"paired",mode:"careful",items:RD,title:"弱化・脱落（ていねい形 vs 自然な速い発音）",desc:"母音/子音の脱落、機能語の弱形。英米差ではなく同一話者の対比。"},
+ {id:"sy",label:"/ə/脱落",type:"paired",mode:"careful",items:SY,title:"弱母音 /ə/ の脱落（syncope）",desc:"強勢のない /ə/ が子音と r/l の間で落ちて音節が減る。"},
+ {id:"le",label:"/l/前の脱落",type:"paired",mode:"careful",items:LE,title:"/l/ の前の弱母音脱落",desc:"「子音＋弱母音＋/l/」の弱母音が脱落するタイプ。"},
+ {id:"sn",label:"-en/-on 音節主音化",type:"paired",mode:"careful",items:SN,title:"語末 -en/-on の音節主音化（/n̩/）",desc:"語末 /ən/ で母音が消え、n が音節の核（/n̩/）になる。"},
+ {id:"jg",label:"脱落の判定",type:"judge",items:JG,title:"弱母音の脱落 判定（起きやすい？起きにくい？）",desc:"強勢の直後は脱落しやすく、強勢の前(pretonic)は脱落しにくい。"}
+];
+
+/* ---------- audio ---------- */
+function pickVoice(lang){
+  var vs=speechSynthesis.getVoices(); if(!vs.length) return null;
+  var k=lang.toLowerCase();
+  return vs.find(function(v){return v.lang&&v.lang.toLowerCase()===k;})
+    || vs.find(function(v){return v.lang&&v.lang.replace("_","-").toLowerCase().indexOf(k.indexOf("gb")>-1?"gb":(k.indexOf("us")>-1?"us":k.slice(0,2)))>-1;})
+    || vs.find(function(v){return v.lang&&v.lang.toLowerCase().indexOf("en")===0;});
+}
+function speak(text,lang,rate){
+  if(!("speechSynthesis" in window)){ alert("この端末は音声合成に対応していません。"); return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u=new SpeechSynthesisUtterance(text); u.lang=lang||"en-US"; u.rate=rate||1;
+  var v=pickVoice(u.lang); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){ try{ speechSynthesis.onvoiceschanged=function(){}; speechSynthesis.getVoices(); }catch(e){} }
+function SAY(b){ speak(b.dataset.say,b.dataset.lang,parseFloat(b.dataset.rate)); }
+
+/* ---------- engine ---------- */
+var scores={};
+function bump(id){ scores[id]=(scores[id]||0)+1; var el=document.getElementById("score-"+id); if(el) el.textContent="正解 "+scores[id]+" / "+el.dataset.total; }
+function lbl(o){ if(o==="∅")return "∅"; if(o==="ˈ")return "ˈ第1"; if(o==="ˌ")return "ˌ第2"; return o; }
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return s.replace(/'/g,"\\'");}
+
+function OPT(b){
+  var q=b.closest(".q");
+  if(b.dataset.c==="1"){
+    var bl=q.querySelector(".blank"); bl.textContent=lbl(b.dataset.v); bl.classList.add("ok");
+    q.querySelectorAll(".opt").forEach(function(x){x.disabled=true; if(x!==b)x.style.opacity=.4;});
+    b.classList.add("okbtn");
+    var fb=q.querySelector(".fb"); fb.textContent="✓ 正解！"; fb.className="fb good";
+    var rev=q.querySelector(".reveal"); if(rev)rev.hidden=false;
+    if(q.dataset.solved==="0"){ q.dataset.solved="1"; bump(q.dataset.mod); }
+    speak(q.dataset.say,q.dataset.lang,parseFloat(q.dataset.rate));
+  } else {
+    b.disabled=true; b.style.opacity=.35; b.style.textDecoration="line-through";
+    var fb2=q.querySelector(".fb"); fb2.textContent="✗ もう一度"; fb2.className="fb bad";
+  }
+}
+function JUDGE(b){
+  var q=b.closest(".q");
+  if(b.dataset.c==="1"){
+    q.querySelectorAll(".jbtn").forEach(function(x){x.disabled=true; if(x!==b)x.style.opacity=.4;});
+    b.classList.add("okbtn");
+    var fb=q.querySelector(".fb"); fb.textContent="✓ 正解！"; fb.className="fb good";
+    var rev=q.querySelector(".reveal"); if(rev)rev.hidden=false;
+    if(q.dataset.solved==="0"){ q.dataset.solved="1"; bump(q.dataset.mod); }
+    speak(q.dataset.say,"en-US",0.95);
+  } else {
+    b.disabled=true; b.style.opacity=.35; b.style.textDecoration="line-through";
+    var fb2=q.querySelector(".fb"); fb2.textContent="✗ もう一度"; fb2.className="fb bad";
+  }
+}
+
+function sideMeta(mode,side){
+  if(mode==="ukus") return side==="L"?{flag:"🇬🇧 UK",cls:"i",lang:"en-GB",rate:0.9}:{flag:"🇺🇸 US",cls:"d",lang:"en-US",rate:0.9};
+  return side==="L"?{flag:"ていねい・ゆっくり",cls:"i",lang:"en-US",rate:0.6}:{flag:"自然・速い",cls:"w",lang:"en-US",rate:1.3};
+}
+function pairedCard(mod,it,side){
+  var d=side==="L"?it[4]:it[5]; var m=sideMeta(mod.mode,side);
+  var w=it[0],ja=it[1],pos=it[2],note=it[3];
+  var btns=shuffle(d[3]).map(function(o){ return '<button class="opt" data-c="'+(o===d[2]?"1":"0")+'" data-v="'+o+'" onclick="OPT(this)">'+lbl(o)+'</button>'; }).join("");
+  return '<div class="q" data-mod="'+mod.id+'" data-solved="0" data-say="'+esc(w)+'" data-lang="'+m.lang+'" data-rate="'+m.rate+'">'+
+    '<div class="qh"><span class="w">'+w+'</span><span class="tag '+m.cls+'">'+m.flag+'</span>'+
+    '<button class="spk" data-say="'+esc(w)+'" data-lang="'+m.lang+'" data-rate="'+m.rate+'" onclick="SAY(this)">🔊 聞く</button></div>'+
+    '<div class="ipa">/'+d[0]+'<span class="blank">▢</span>'+d[1]+'/</div>'+
+    '<div class="opts">'+btns+'</div>'+
+    '<div class="fb"></div>'+
+    '<div class="reveal" hidden><div class="note">💡 '+note+'</div><div class="ja">🈂️ '+ja+' <span class="pos">'+pos+'</span></div></div>'+
+  '</div>';
+}
+function renderPaired(mod){
+  var h='<div class="modhead"><span class="score" id="score-'+mod.id+'" data-total="'+(mod.items.length*2)+'">正解 0 / '+(mod.items.length*2)+'</span><h2>'+mod.title+'</h2><p>'+mod.desc+'</p></div>';
+  mod.items.forEach(function(it,i){
+    h+='<div class="pair"><div class="lbl">'+(i+1)+'. '+it[0]+'</div><div class="grid2">'+pairedCard(mod,it,"L")+pairedCard(mod,it,"R")+'</div></div>';
+  });
+  return h;
+}
+function renderJudge(mod){
+  var h='<div class="modhead"><span class="score" id="score-'+mod.id+'" data-total="'+mod.items.length+'">正解 0 / '+mod.items.length+'</span><h2>'+mod.title+'</h2><p>'+mod.desc+'</p></div>';
+  h+='<div class="grid2">';
+  shuffle(mod.items).forEach(function(it,i){
+    var w=it[0],ja=it[1],pos=it[2],cls=it[3],ipa=it[4],reason=it[5];
+    h+='<div class="q" data-mod="'+mod.id+'" data-solved="0" data-say="'+esc(w)+'">'+
+      '<div class="qh"><span class="w">'+w+'</span><button class="spk" data-say="'+esc(w)+'" data-lang="en-US" data-rate="0.95" onclick="SAY(this)">🔊 聞く</button></div>'+
+      '<div class="opts" style="gap:8px">'+
+        '<button class="jbtn" data-c="'+(cls==="easy"?"1":"0")+'" onclick="JUDGE(this)">起きやすい</button>'+
+        '<button class="jbtn" data-c="'+(cls==="hard"?"1":"0")+'" onclick="JUDGE(this)">起きにくい</button>'+
+      '</div><div class="fb"></div>'+
+      '<div class="reveal" hidden><div class="ipa" style="font-size:17px">'+ipa+'</div><div class="note">💡 '+reason+'</div><div class="ja">🈂️ '+ja+' <span class="pos">'+pos+'</span></div></div>'+
+    '</div>';
+  });
+  h+='</div>'; return h;
+}
+
+/* ---------- crossword ---------- */
+var CW_SOL=["........C","........A","....A.HAT","R.PEN.E..","E.I.TEN..","DOG..G...",".W.BAG...",".L.O.....","...X....."];
+var CW_NUM={"0-8":1,"2-4":2,"2-6":3,"3-0":4,"3-2":5,"4-4":6,"4-5":7,"5-0":8,"5-1":9,"6-3":10};
+var CW_HINT=["0-8","2-4","2-6","3-0","3-2","4-4","4-5","5-0","5-1","6-3"];
+var CW_AC=[[3,"👒 ぼうし","HAT"],[5,"🖊️ ペン","PEN"],[6,"🔟 じゅう","TEN"],[8,"🐕 いぬ","DOG"],[10,"👜 かばん","BAG"]];
+var CW_DN=[[1,"🐈 ねこ","CAT"],[2,"🐜 あり","ANT"],[3,"🐔 めんどり","HEN"],[4,"🔴 あか","RED"],[5,"🐖 ぶた","PIG"],[7,"🥚 たまご","EGG"],[9,"🦉 ふくろう","OWL"],[10,"📦 はこ","BOX"]];
+function renderCW(){
+  return '<div class="modhead"><h2>やさしい えいごクロスワード（小学生向け）</h2><p>絵をヒントに英単語を入力。うすい文字は最初のヒントです。</p></div>'+
+    '<div id="cwgrid"></div>'+
+    '<div class="cwbtns"><button onclick="cwCheck()">こたえあわせ</button><button onclick="cwReveal()">こたえを見る</button><button onclick="cwClear()">けす</button><span id="cwmsg" style="align-self:center;font-size:14px;color:var(--muted)"></span></div>'+
+    '<div class="clues"><div><h3>→ よこのカギ</h3><ul>'+CW_AC.map(function(c){return '<li>'+c[0]+'. '+c[1]+' <span style="color:var(--faint);font-size:13px">('+c[2].length+'もじ)</span></li>';}).join("")+'</ul></div>'+
+    '<div><h3>↓ たてのカギ</h3><ul>'+CW_DN.map(function(c){return '<li>'+c[0]+'. '+c[1]+' <span style="color:var(--faint);font-size:13px">('+c[2].length+'もじ)</span></li>';}).join("")+'</ul></div></div>';
+}
+var cwInputs={};
+function cwBuild(){
+  var H=CW_SOL.length,W=CW_SOL[0].length,CS=38;
+  var g=document.getElementById("cwgrid"); if(!g) return;
+  g.style.gridTemplateColumns="repeat("+W+","+CS+"px)"; g.style.gridTemplateRows="repeat("+H+","+CS+"px)";
+  cwInputs={}; g.innerHTML="";
+  for(var r=0;r<H;r++){ for(var c=0;c<W;c++){
+    var ch=CW_SOL[r][c]; var cell=document.createElement("div"); cell.className="cwcell";
+    if(ch!=="."){
+      var key=r+"-"+c;
+      if(CW_NUM[key]!==undefined){ var b=document.createElement("span"); b.className="num"; b.textContent=CW_NUM[key]; cell.appendChild(b); }
+      var inp=document.createElement("input"); inp.maxLength=1; inp.dataset.r=r; inp.dataset.c=c;
+      if(CW_HINT.indexOf(key)>-1){ inp.value=ch; inp.readOnly=true; inp.style.color="var(--faint)"; inp.style.background="var(--bg)"; }
+      inp.addEventListener("input",(function(rr,cc){return function(){ this.value=this.value.toUpperCase().replace(/[^A-Z]/g,""); if(this.value){ for(var x=cc+1;x<W;x++){ var n=cwInputs[rr+"-"+x]; if(n&&!n.readOnly){n.focus();break;} } } };})(r,c));
+      cell.appendChild(inp); cwInputs[key]=inp;
+    } else { cell.style.background="transparent"; }
+    g.appendChild(cell);
+  }}
+}
+function cwCheck(){ var ok=0,tot=0; for(var k in cwInputs){ var inp=cwInputs[k]; if(inp.readOnly)continue; var p=k.split("-"); tot++; var right=inp.value&&inp.value===CW_SOL[+p[0]][+p[1]]; inp.style.borderColor=right?"var(--ok-border)":(inp.value?"var(--danger)":"var(--border2)"); inp.style.color=right?"var(--ok)":(inp.value?"var(--danger)":"var(--text)"); if(right)ok++; } var m=document.getElementById("cwmsg"); m.textContent= ok===tot?"ぜんぶせいかい！🎉":(ok+" / "+tot+" せいかい！"); }
+function cwReveal(){ for(var k in cwInputs){ var inp=cwInputs[k]; if(inp.readOnly)continue; var p=k.split("-"); inp.value=CW_SOL[+p[0]][+p[1]]; inp.style.color="var(--text)"; inp.style.borderColor="var(--border2)"; } document.getElementById("cwmsg").textContent="こたえを出したよ"; }
+function cwClear(){ for(var k in cwInputs){ var inp=cwInputs[k]; if(inp.readOnly)continue; inp.value=""; inp.style.borderColor="var(--border2)"; inp.style.color="var(--text)"; } document.getElementById("cwmsg").textContent=""; }
+
+/* ---------- nav / boot ---------- */
+var built={};
+function show(id){
+  document.querySelectorAll("#main > section").forEach(function(s){ s.hidden = (s.dataset.id!==id); });
+  document.querySelectorAll("#nav button").forEach(function(b){ b.classList.toggle("active", b.dataset.id===id); });
+  if(id==="cw" && !built.cw){ cwBuild(); built.cw=true; }
+  window.scrollTo({top:0,behavior:"instant"});
+}
+function boot(){
+  var nav=document.getElementById("nav"), main=document.getElementById("main");
+  MODULES.forEach(function(mod){
+    var b=document.createElement("button"); b.textContent=mod.label; b.dataset.id=mod.id; b.onclick=function(){show(mod.id);}; nav.appendChild(b);
+    var sec=document.createElement("section"); sec.dataset.id=mod.id; sec.hidden=true;
+    if(mod.type==="paired") sec.innerHTML=renderPaired(mod);
+    else if(mod.type==="judge") sec.innerHTML=renderJudge(mod);
+    else if(mod.type==="cw") sec.innerHTML=renderCW();
+    main.appendChild(sec);
+  });
+  show(MODULES[0].id);
+}
+boot();
+</script>
+</body>
+</html>
